@@ -1,0 +1,43 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: 'api-gateway'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8080']
+        labels: { service: 'api-gateway' }
+
+  - job_name: 'user-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8081']
+        labels: { service: 'user-service' }
+
+  - job_name: 'order-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8082']
+        labels: { service: 'order-service' }
+
+  - job_name: 'chaos-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8083']
+        labels: { service: 'chaos-service' }
+
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+        labels: { component: 'redis' }
+
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka-exporter:9308']
+        labels: { component: 'kafka' }
+
+  # Kafka Connect (Debezium) exposes metrics via JMX only; a JMX-Prometheus
+  # exporter sidecar would be required to scrape. Connector health is still
+  # observable via kafka-exporter (topic lag/throughput) and the Connect REST
+  # API at http://debezium:8083/connectors.

@@ -1,0 +1,146 @@
+{
+  "title": "Chaos Engineering Dashboard",
+  "uid": "chaos-engineering",
+  "version": 1,
+  "schemaVersion": 38,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Chaos State",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 4 },
+      "targets": [
+        { "expr": "chaos_latency_enabled", "legendFormat": "Latency Injection" },
+        { "expr": "chaos_failure_enabled", "legendFormat": "Failure Injection" },
+        { "expr": "chaos_service_down", "legendFormat": "Service Down" },
+        { "expr": "chaos_crash_enabled", "legendFormat": "Crash Mode" }
+      ],
+      "options": { "colorMode": "background", "graphMode": "none" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "red", "value": 1 }
+            ]
+          },
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "OFF" }, "1": { "text": "ON" } } }
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Injected Latency (ms)",
+      "type": "gauge",
+      "gridPos": { "x": 0, "y": 4, "w": 6, "h": 6 },
+      "targets": [{ "expr": "chaos_latency_ms", "legendFormat": "Latency ms" }],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 10000,
+          "thresholds": {
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "yellow", "value": 1000 },
+              { "color": "red", "value": 5000 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Failure Injection Rate (%)",
+      "type": "gauge",
+      "gridPos": { "x": 6, "y": 4, "w": 6, "h": 6 },
+      "targets": [{ "expr": "chaos_failure_rate", "legendFormat": "Failure %" }],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 100, "unit": "percent",
+          "thresholds": {
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "yellow", "value": 30 },
+              { "color": "red", "value": 70 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Circuit Breaker State",
+      "type": "stat",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 6 },
+      "targets": [
+        {
+          "expr": "resilience4j_circuitbreaker_state{name=~\"paymentService|inventoryService\"}",
+          "legendFormat": "{{name}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": {
+              "0": { "text": "CLOSED", "color": "green" },
+              "1": { "text": "OPEN", "color": "red" },
+              "2": { "text": "HALF_OPEN", "color": "yellow" }
+            }}
+          ]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Chaos Injections Over Time",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 10, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "rate(chaos_latency_injected_total[1m])", "legendFormat": "Latency injections/s" },
+        { "expr": "rate(chaos_failure_injected_total[1m])", "legendFormat": "Failures injected/s" },
+        { "expr": "rate(chaos_service_down_blocked_total[1m])", "legendFormat": "Blocked (service-down)/s" }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Circuit Breaker Failure Rate",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 10, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "resilience4j_circuitbreaker_failure_rate{name=~\"paymentService|inventoryService\"}",
+          "legendFormat": "{{name}} failure rate"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent" } }
+    },
+    {
+      "id": 7,
+      "title": "HTTP Request Rate",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 18, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "rate(http_server_requests_seconds_count[1m])",
+          "legendFormat": "{{uri}} {{status}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "HTTP Response Time (p99)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 18, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, rate(http_server_requests_seconds_bucket[1m]))",
+          "legendFormat": "p99 {{uri}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" } }
+    }
+  ]
+}
